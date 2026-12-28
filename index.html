@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>打开 Claude</title>
+<style>
+:root{color-scheme:light dark}
+body{font:16px/1.6 system-ui,sans-serif;display:grid;place-items:center;min-height:90vh;margin:0;padding:16px}
+main{text-align:center}
+a{display:block;margin:12px 0;padding:12px 20px;border:1px solid;border-radius:8px;color:inherit;text-decoration:none}
+</style>
+</head>
+<body>
+<main>
+<p id="msg">正在打开 Claude…</p>
+<a id="app" hidden>打开 Claude App</a>
+<a id="web" hidden>用浏览器打开</a>
+</main>
+<script>
+// Usage: <page>#chan_<id> or <page>#chan_<id>/cmsg_<id>. Only these ids are accepted, so the page cannot forward anywhere else.
+const m = /^#(chan_[A-Za-z0-9]+)(?:\/(cmsg_[A-Za-z0-9]+))?$/.exec(location.hash);
+const $ = id => document.getElementById(id);
+if (!m) {
+  $('msg').textContent = '链接不完整，打不开。';
+} else {
+  const target = 'claude.ai/code/project/' + m[1] + (m[2] ? '?thread=' + m[2] : '');
+  // iOS and Android open the app from the https link when it is tapped; claude:// is only for the desktop app.
+  const phone = /iPhone|iPad|Android/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  $('app').href = (phone ? 'https://' : 'claude://') + target;
+  $('web').href = 'https://' + target;
+  $('app').hidden = false;
+  $('web').hidden = phone;
+  $('msg').textContent = phone ? '点一下打开' : '正在打开 Claude App，没反应就点下面';
+  if (!phone) location.href = $('app').href;
+}
+</script>
+</body>
+</html>
